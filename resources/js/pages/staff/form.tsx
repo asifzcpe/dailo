@@ -35,7 +35,7 @@ export default function StaffFormPage({
     staff: StaffForm | null;
     types: CompensationType[];
 }) {
-    const { business } = usePage().props;
+    const { business, photosEnabled } = usePage().props;
     const { t } = useT();
     const id = business!.id;
     const [preview, setPreview] = useState<string | null>(
@@ -85,31 +85,34 @@ export default function StaffFormPage({
                     }
                 />
 
-                <label className="flex cursor-pointer items-center gap-4">
-                    <StaffAvatar
-                        name={form.data.name || '?'}
-                        photoUrl={preview}
-                        isOwner={staff?.is_owner}
-                        className="size-20 text-2xl"
-                    />
-                    <span className="flex h-12 items-center gap-2 rounded-xl border px-4 font-semibold">
-                        <Camera className="size-5" /> {t('staff.change_photo')}
-                    </span>
-                    <input
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        onChange={(e) => {
-                            const file = e.target.files?.[0] ?? null;
-                            form.setData('photo', file);
-                            setPreview(
-                                file
-                                    ? URL.createObjectURL(file)
-                                    : (staff?.photo_url ?? null),
-                            );
-                        }}
-                    />
-                </label>
+                {photosEnabled && (
+                    <label className="flex cursor-pointer items-center gap-4">
+                        <StaffAvatar
+                            name={form.data.name || '?'}
+                            photoUrl={preview}
+                            isOwner={staff?.is_owner}
+                            className="size-20 text-2xl"
+                        />
+                        <span className="flex h-12 items-center gap-2 rounded-xl border px-4 font-semibold">
+                            <Camera className="size-5" />{' '}
+                            {t('staff.change_photo')}
+                        </span>
+                        <input
+                            type="file"
+                            accept="image/*"
+                            className="sr-only"
+                            onChange={(e) => {
+                                const file = e.target.files?.[0] ?? null;
+                                form.setData('photo', file);
+                                setPreview(
+                                    file
+                                        ? URL.createObjectURL(file)
+                                        : (staff?.photo_url ?? null),
+                                );
+                            }}
+                        />
+                    </label>
+                )}
                 {form.errors.photo && (
                     <p className="text-sm text-expense">{form.errors.photo}</p>
                 )}

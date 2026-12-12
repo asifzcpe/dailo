@@ -72,8 +72,8 @@ class StaffController extends Controller
                 'joined_on' => $request->validated('joined_on') ?? now()->toDateString(),
             ]);
             $staff->created_by = $request->user()->id;
-            if ($request->hasFile('photo')) {
-                $staff->photo_path = StaffPhoto::store($request->file('photo'), $business->id);
+            if ($request->hasFile('photo') && ($path = StaffPhoto::store($request->file('photo'), $business->id))) {
+                $staff->photo_path = $path;
             }
             $staff->save();
 
@@ -143,8 +143,8 @@ class StaffController extends Controller
                 $staff->is_active = $active;
             }
 
-            if ($request->hasFile('photo')) {
-                $staff->photo_path = StaffPhoto::store($request->file('photo'), $business->id);
+            if ($request->hasFile('photo') && ($path = StaffPhoto::store($request->file('photo'), $business->id))) {
+                $staff->photo_path = $path;
             }
             $staff->save();
 

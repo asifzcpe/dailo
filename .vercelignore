@@ -1,0 +1,10 @@
+/vendor
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/database/*.sqlite
+/storage/logs/*
+/.idea
+/.claude
+.env

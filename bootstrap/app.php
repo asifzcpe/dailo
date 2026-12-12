@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Vercel (and most hosts) terminate HTTPS at a proxy; trust it so URLs stay https.
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'business' => EnsureBusinessMember::class,
             'owner' => EnsureBusinessOwner::class,

@@ -78,6 +78,13 @@ return [
     |
     */
 
+    /*
+     * Staff photos need a writable disk and the GD extension. Serverless hosts such as
+     * Vercel have neither by default, so photos can be switched off there.
+     */
+    'photos' => (bool) env('PHOTOS_ENABLED', true),
+    'photo_disk' => env('PHOTO_DISK', 'public'),
+
     'locale' => env('APP_LOCALE', 'bn'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),

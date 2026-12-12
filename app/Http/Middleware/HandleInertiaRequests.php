@@ -30,6 +30,7 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'photosEnabled' => (bool) config('app.photos'),
             'locale' => $locale,
             // Sent once per language and cached by the client between visits.
             'translations' => Inertia::once(fn () => trans('app', [], $locale))->as("translations.$locale"),

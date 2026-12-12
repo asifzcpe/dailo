@@ -11,13 +11,26 @@ class StaffPhoto
     /**
      * Store a small square JPEG (256px) so staff cards stay light on slow connections.
      */
-    public static function store(UploadedFile $file, int $businessId): string
+    public static function enabled(): bool
     {
+        return (bool) config('app.photos');
+    }
+
+    /**
+     * Returns null when photos are switched off, so saving the staff member still works.
+     */
+    public static function store(UploadedFile $file, int $businessId): ?string
+    {
+        if (! self::enabled()) {
+            return null;
+        }
+
+        $disk = Storage::disk(config('app.photo_disk'));
         $path = "staff-photos/{$businessId}/".Str::random(20).'.jpg';
-        $source = @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
+        $source = ! function_exists('imagecreatefromstring') ? false : @imagecreatefromstring((string) file_get_contents($file->getRealPath()));
 
         if ($source === false) {
-            Storage::disk('public')->putFileAs(dirname($path), $file, basename($path));
+            $disk->putFileAs(dirname($path), $file, basename($path));
 
             return $path;
         }
@@ -30,7 +43,7 @@ class StaffPhoto
 
         ob_start();
         imagejpeg($target, null, 80);
-        Storage::disk('public')->put($path, (string) ob_get_clean());
+        $disk->put($path, (string) ob_get_clean());
 
         return $path;
     }
