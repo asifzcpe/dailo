@@ -37,7 +37,16 @@ export default defineConfig({
         inertia(),
         react({ compiler: true }),
         tailwindcss(),
-        ...(hasPhp ? [wayfinder({ formVariants: true })] : []),
+        ...(hasPhp
+            ? [
+                  wayfinder({
+                      formVariants: true,
+                      // Never fail the build when PHP is absent: the committed files are used.
+                      command:
+                          'sh -c \'command -v php >/dev/null 2>&1 || exit 0; php artisan wayfinder:generate "$@"\' sh',
+                  }),
+              ]
+            : []),
     ]),
     server: {
         watch: {
